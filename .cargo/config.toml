@@ -1,0 +1,4 @@
+# Keep build outputs outside the source tree, including plain `cargo` invocations.
+# scripts/use-dependencies.ps1 supports overriding the root via CHATGPT_DEPENDENCE.
+[build]
+target-dir = "D:/ChatGPT/dependence/cache/projects/Earth/rust-target"
