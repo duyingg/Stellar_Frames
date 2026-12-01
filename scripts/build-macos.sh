@@ -34,7 +34,7 @@ lipo -create "$binaries/aarch64-apple-darwin/release/stellar-frames" \
     "$binaries/x86_64-apple-darwin/release/stellar-frames" \
     -output "$app/Contents/MacOS/stellar-frames"
 chmod 755 "$app/Contents/MacOS/stellar-frames"
-lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/stellar-frames"
+lipo "$app/Contents/MacOS/stellar-frames" -verify_arch arm64 x86_64
 
 icon_work="$(mktemp -d "$CARGO_TARGET_DIR/AppIcon.XXXXXX")"
 iconset="$icon_work/AppIcon.iconset"

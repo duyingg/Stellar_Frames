@@ -34,7 +34,8 @@ jobs:
             printf 'CARGO_HOME=%s/cache/rust/cargo\n' "$dependency_root"
             printf 'CARGO_TARGET_DIR=%s/cache/projects/Earth/rust-target\n' "$dependency_root"
           } >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: rust-cache
         with:
           path: ${{ env.CHATGPT_DEPENDENCE }}/cache
           key: macos-universal-${{ hashFiles('Cargo.lock') }}
@@ -45,7 +46,18 @@ jobs:
           rustup update stable --no-self-update
           rustup default stable
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - name: Build and sign Universal application
+      - name: Native tests and Universal compilation
+        run: |
+          cargo test --locked --target x86_64-apple-darwin
+          cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - uses: actions/cache/save@v4
+        if: steps.rust-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.CHATGPT_DEPENDENCE }}/cache
+          key: macos-universal-${{ hashFiles('Cargo.lock') }}
+      - name: Assemble and sign Universal application
+        env:
+          STELLAR_PREBUILT_DIR: ${{ env.CARGO_TARGET_DIR }}
         run: bash scripts/build-macos.sh
       - name: Verify archive and launch bundled app
         run: python3 scripts/verify-macos.py
