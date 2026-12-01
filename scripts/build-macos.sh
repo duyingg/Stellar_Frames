@@ -18,7 +18,8 @@ if [[ -n "${STELLAR_PREBUILT_DIR:-}" ]]; then
     binaries="$STELLAR_PREBUILT_DIR"
 else
     rustup target add aarch64-apple-darwin x86_64-apple-darwin
-    cargo test --locked
+    host_target="$(rustc -vV | awk '/^host:/ {print $2}')"
+    cargo test --locked --target "$host_target"
     cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
     binaries="$CARGO_TARGET_DIR"
 fi

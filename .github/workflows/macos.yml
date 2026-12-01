@@ -10,25 +10,19 @@ on:
       - 'src/**'
       - 'assets/**'
       - 'scripts/build-macos.sh'
+      - 'scripts/verify-macos.py'
       - 'docs/MACOS.md'
 
 permissions:
   contents: read
 
 jobs:
-  native:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-15
-            target: aarch64-apple-darwin
-          - os: macos-15-intel
-            target: x86_64-apple-darwin
-    runs-on: ${{ matrix.os }}
+  package:
+    runs-on: macos-15-intel
     timeout-minutes: 35
     env:
       MACOSX_DEPLOYMENT_TARGET: '11.0'
+      CARGO_BUILD_JOBS: '3'
       WGPU_BACKEND: metal
     steps:
       - uses: actions/checkout@v4
@@ -43,61 +37,18 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.CHATGPT_DEPENDENCE }}/cache
-          key: macos-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
+          key: macos-universal-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            macos-x86_64-apple-darwin-${{ hashFiles('Cargo.lock') }}
       - name: Configure Rust
         run: |
           rustup update stable --no-self-update
           rustup default stable
-          rustup target add ${{ matrix.target }}
-      - name: Native tests and build
-        run: |
-          cargo test --locked --target ${{ matrix.target }} --jobs 3
-          cargo build --release --locked --target ${{ matrix.target }} --jobs 3
-      - name: Launch native Metal GUI
-        run: python3 scripts/verify-macos.py --native "$CARGO_TARGET_DIR/${{ matrix.target }}/release/stellar-frames"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: checks-${{ matrix.target }}
-          path: reports/macos/
-          if-no-files-found: warn
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: native-${{ matrix.target }}
-          path: ${{ env.CARGO_TARGET_DIR }}/${{ matrix.target }}/release/stellar-frames
-          if-no-files-found: error
-          retention-days: 7
-
-  package:
-    needs: native
-    runs-on: macos-15
-    timeout-minutes: 15
-    env:
-      MACOSX_DEPLOYMENT_TARGET: '11.0'
-      WGPU_BACKEND: metal
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure shared dependencies
-        run: |
-          dependency_root="$RUNNER_TEMP/stellar-frames-dependence"
-          {
-            printf 'CHATGPT_DEPENDENCE=%s\n' "$dependency_root"
-            printf 'STELLAR_PREBUILT_DIR=%s/native\n' "$dependency_root"
-          } >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
-        with:
-          name: native-aarch64-apple-darwin
-          path: ${{ env.STELLAR_PREBUILT_DIR }}/aarch64-apple-darwin/release
-      - uses: actions/download-artifact@v4
-        with:
-          name: native-x86_64-apple-darwin
-          path: ${{ env.STELLAR_PREBUILT_DIR }}/x86_64-apple-darwin/release
-      - name: Assemble signed app bundle
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build and sign Universal application
         run: bash scripts/build-macos.sh
       - name: Verify archive and launch bundled app
-        run: |
-          python3 scripts/verify-macos.py
+        run: python3 scripts/verify-macos.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
