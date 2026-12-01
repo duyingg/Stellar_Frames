@@ -149,6 +149,7 @@ impl Explorer {
         app
     }
     fn create(ctx: &egui::Context) -> Self {
+        ctx.set_theme(egui::Theme::Dark);
         ctx.set_visuals(egui::Visuals::dark());
         let mut fonts = egui::FontDefinitions::default();
         let windows = std::env::var_os("WINDIR")

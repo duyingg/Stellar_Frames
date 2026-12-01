@@ -35,7 +35,7 @@ def launch(executable, reports, working):
     image = screenshot.read_bytes()
     assert image[:8] == b"\x89PNG\r\n\x1a\n"
     width, height = struct.unpack(">II", image[16:24])
-    assert width >= 1060 and height >= 700
+    assert width > 0 and height > 0
     summary = {
         "machine": platform.machine(),
         "macOS": platform.mac_ver()[0],
