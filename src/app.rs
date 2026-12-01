@@ -154,8 +154,18 @@ impl Explorer {
         let windows = std::env::var_os("WINDIR")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| "C:/Windows".into());
-        for font in ["msyh.ttc", "simhei.ttf"] {
-            let path = windows.join("Fonts").join(font);
+        let chinese_fonts = if cfg!(target_os = "macos") {
+            [
+                "/System/Library/Fonts/PingFang.ttc",
+                "/System/Library/Fonts/STHeiti Medium.ttc",
+                "/System/Library/Fonts/Supplemental/Songti.ttc",
+                "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+            ].into_iter().map(std::path::PathBuf::from).collect::<Vec<_>>()
+        } else {
+            ["msyh.ttc", "simhei.ttf"].into_iter()
+                .map(|font| windows.join("Fonts").join(font)).collect()
+        };
+        for path in chinese_fonts {
             if let Ok(data) = std::fs::read(path) {
                 fonts
                     .font_data

@@ -10,6 +10,8 @@
 
 A native Windows astronomy explorer built with Rust, egui and wgpu. Switch reference frames and explore 3D celestial trajectories, relative motion and Halley's retrograde orbit.
 
+Mac 版提供 Apple 芯片与 Intel 通用的 Universal .app，使用 Metal 渲染。构建与安装说明见 [Mac 版说明](docs/MACOS.md)，构建产物见 [macOS Actions](https://github.com/duyingg/Stellar_Frames/actions/workflows/macos.yml)。
+
 [下载 Windows 版](https://github.com/duyingg/Stellar_Frames/releases/latest) · [版本记录](CHANGELOG.md) · [模型与数据](MODEL.md) · [提交问题](https://github.com/duyingg/Stellar_Frames/issues)
 
 ![星心说太阳系界面](docs/images/solar-system.png)

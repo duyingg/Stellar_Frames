@@ -41,10 +41,15 @@ fn main() -> eframe::Result {
                             eframe::wgpu::DeviceType::IntegratedGpu => 2,
                             _ => 1,
                         };
-                        ((info.backend == eframe::wgpu::Backend::Dx12) as u8, gpu)
+                        let preferred = if cfg!(target_os = "macos") {
+                            eframe::wgpu::Backend::Metal
+                        } else {
+                            eframe::wgpu::Backend::Dx12
+                        };
+                        ((info.backend == preferred) as u8, gpu)
                     })
                     .cloned()
-                    .ok_or_else(|| "没有支持当前窗口的 D3D12 / Vulkan 图形设备".into())
+                    .ok_or_else(|| "没有支持当前窗口的图形设备，请检查系统图形驱动".into())
             }));
         }
     }
